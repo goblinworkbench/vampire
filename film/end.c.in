@@ -1,0 +1,9 @@
+#include <cairo.h>
+#include <stdio.h>
+extern cairo_surface_t *night_finish(void);
+void night_emit(void) {
+    cairo_surface_t *s = night_finish();
+    cairo_surface_flush(s);
+    fwrite(cairo_image_surface_get_data(s), cairo_image_surface_get_stride(s), cairo_image_surface_get_height(s), stdout);
+    cairo_surface_destroy(s);
+}

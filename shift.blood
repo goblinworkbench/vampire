@@ -1,0 +1,169 @@
+namespace vampire
+
+// Night shift. Neck and hands are independent of the jacket so the props have weight.
+const TEAL:u32=0x58cec8ff
+const SICK:u32=0xdbc5d7ff
+fn pass(x:f64,y:f64,s:f64,r:f64) needs { Ink } {
+    Ink.push(x,y,s,s,r)
+    line(c"M-12 -18 L0 0 L11 -17",TEAL,2.9)
+    Ink.box(-10.0,-1.0,20.0,14.0,2.0,K)
+    Ink.box(-8.5,0.0,17.0,11.0,1.2,W)
+    Ink.box(-7.0,2.0,6.0,7.0,0.5,TEAL)
+    Ink.dot(-4.0,4.0,1.7,1.7,K)
+    Ink.box(-6.0,6.0,4.0,2.0,1.0,K)
+    line(c"M1 4 L6 4 M1 7 L4 7",K,1.0)
+    Ink.box(-2.2,-3.2,4.4,4.4,1.0,Y)
+    Ink.pop()
+}
+fn clipboard(x:f64,y:f64,s:f64,a:f64) needs { Ink } {
+    Ink.push(x,y,s,s,a)
+    Ink.path(c"M-12 -17 L12 -17 L12 15 L-12 15Z",K,W,2.3)
+    Ink.box(-10.0,-15.0,20.0,28.0,1.0,0xbf7650ff)
+    Ink.box(-8.0,-12.0,16.0,22.0,0.5,W)
+    cut(c"M-5 -17 L-2 -17 Q0 -23 2 -17 L5 -17 L5 -13 L-5 -13Z",Y)
+    line(c"M-4 -8 L4 -8 M-4 -5 L2 -5 M-4 6 L4 6",K,1.2)
+    line(c"M-4 0 L-2 3 L4 -2",R,2.0)
+    cut(c"M-17 3 Q-17 -2 -11 -3 Q-6 -4 -9 0 Q-4 2 -9 4 Q-6 8 -13 8 Q-17 7 -17 3Z",W)
+    Ink.pop()
+}
+fn tired(g:f64,b:f64,read:f64) needs { Ink } {
+    Ink.push(0.0,read*2.0,1.0,1.0,0.0)
+    paint(c"M-22 -44 Q-11 -46 -3 -43 Q-4 -33 -15 -35 Q-21 -36 -22 -44 M10 -43 Q19 -46 28 -44 Q27 -35 17 -35 Q10 -35 10 -43",SICK)
+    if b<0.82 {
+        Ink.dot(-12.0,-43.5,8.5,5.7-b*4.0,0xffffffff)
+        Ink.dot(19.0,-43.5,8.5,5.7-b*4.0,0xffffffff)
+        Ink.dot(-12.0+g,-42.7+read,2.3,3.85*(1.0-b),K)
+        Ink.dot(19.0+g,-42.7+read,2.3,3.85*(1.0-b),K)
+    }
+    Ink.push(0.0,3.9*b,1.0,1.0,0.0)
+    paint(c"M-22 -52 L-3 -51 L-3 -43 L-22 -44Z M9 -51 L26 -52 L28 -44 L10 -43Z",W)
+    line(c"M-22 -44 L-3 -44 M10 -44 L28 -45",K,2.5)
+    Ink.pop()
+    line(c"M-19 -50 Q-16 -52 -11 -51 M13 -51 Q18 -53 22 -52",K,1.65)
+    line(c"M-16 -36 L-11 -35 M20 -35 L24 -36",0x8c5a74ff,1.35)
+    Ink.pop()
+}
+fn headgear() needs { Ink } {
+    line(c"M-29 -51 Q-32 -76 -6 -79 Q12 -81 22 -74",K,5.0)
+    line(c"M-28 -53 Q-31 -75 -7 -78",0x7e738aff,2.1)
+    Ink.dot(-29.0,-44.0,9.0,12.0,W)
+    Ink.dot(-29.0,-44.0,7.9,10.8,K)
+    Ink.dot(-31.0,-44.0,4.0,7.9,0x514461ff)
+    Ink.dot(-31.0,-44.0,1.5,3.4,TEAL)
+    line(c"M-29 -37 Q-29 -27 -13 -29",K,2.9)
+    Ink.box(-17.0,-32.0,8.0,6.0,2.8,K)
+}
+fn shift_face(p:Pose,style:i32) needs { Ink } {
+    Ink.push(0.0,-45.0+p.down*3.0,1.0+0.19*p.fed,1.0+0.1*p.fed,p.tilt)
+    Ink.push(0.0,45.0,1.0,1.0,0.0)
+    if style==1 {
+        rim(c"M-29 -36 Q-44 -40 -45 -68 L-27 -59 Q-20 -79 6 -76 Q21 -79 10 -90 Q30 -88 21 -72 Q26 -70 30 -58 L45 -69 Q45 -44 31 -37 Q29 -21 1 -21 Q-26 -22 -29 -36Z")
+        paint(c"M-40 -60 L-27 -52 L-28 -41 Q-36 -45 -40 -60 M41 -61 L30 -51 L32 -42 Q38 -47 41 -61",P)
+        cut(c"M-24 -43 Q-22 -73 5 -54 Q27 -74 29 -45 C31 -22 -22 -18 -24 -43Z",W)
+        line(c"M-17 -62 Q-10 -72 1 -70",0x514164ff,2.6)
+    } else if style==2 {
+        rim(c"M-32 -31 L-55 -54 L-36 -51 L-41 -83 L-8 -80 L29 -91 L36 -51 L54 -55 L35 -34 L26 -19 L-27 -21Z")
+        paint(c"M-36 -77 L-7 -75 L22 -83 L0 -72Z",0x504360ff)
+        cut(c"M-26 -57 L-12 -65 L6 -55 L26 -66 L32 -40 L27 -24 L-20 -22Z",W)
+        line(c"M-19 -69 L-6 -63 M20 -75 L11 -66",0x504360ff,2.4)
+    } else {
+        rim(c"M-18 -32 L-42 -80 L-21 -66 L-19 -91 Q5 -99 22 -80 L24 -60 L46 -84 L27 -35 L2 -12Z")
+        cut(c"M-13 -61 L0 -69 L12 -56 L21 -68 L25 -40 L12 -19 L-8 -25Z",W)
+        line(c"M-8 -85 Q-2 -92 13 -83",0x544369ff,2.8)
+        paint(c"M-35 -70 L-21 -59 L-19 -45Z M39 -72 L26 -56 L26 -43Z",P)
+    }
+    let narrow=if style==3 {0.69} else {1.0}
+    Ink.push(if style==3 {4.0} else {0.0},0.0,narrow,1.0,0.0)
+    tired(p.gaze,p.blink,p.down)
+    if style==3 {
+        line(c"M-27 -49 L0 -49 L0 -37 L-23 -38Z M8 -49 L31 -49 L28 -38 L8 -37Z M0 -46 L8 -46",K,2.3)
+        cut(c"M6 -43 L17 -34 L5 -35",P)
+    } else {
+        Ink.dot(4.0+0.4*p.gaze,-38.0,3.2,1.9,R)
+    }
+    if p.fed>0.03 {
+        Ink.dot(-16.0,-33.0,6.0*p.fed,3.8*p.fed,R)
+        Ink.dot(23.0,-34.0,6.0*p.fed,3.8*p.fed,R)
+    }
+    Ink.push(0.0,-31.0,1.0+0.2*p.hungry,1.0+0.67*p.hungry,0.0)
+    if p.hungry>0.05 {
+        Ink.dot(4.0,4.0*p.hungry,15.0,1.5+6.1*p.hungry,K)
+        Ink.dot(4.0,8.0*p.hungry,5.0*p.hungry,1.7*p.hungry,R)
+    } else {
+        line(c"M-8 0 Q3 -2 18 0",K,2.6)
+    }
+    cut(c"M-7 -1 L-3 10 L0 -1 M10 -1 L14 10 L17 -1",W)
+    if style==2 { paint(c"M4 -4 Q-3 3 -21 -1 Q-12 9 4 1 Q19 8 27 -2 Q13 3 4 -4Z",K) }
+    Ink.pop()
+    Ink.pop()
+    headgear()
+    Ink.pop()
+    Ink.pop()
+}
+fn shift(p:Pose,style:i32,read:f64,wipe:f64,swing:f64) needs { Ink } {
+    cape(p)
+    shoes(p.kick)
+    Ink.push(0.0,-5.0,1.0,1.0,p.lean)
+    rim(c"M-24 -4 L-29 -27 L-45 -57 L-16 -48 L26 -47 L44 -54 L27 -25 L24 -3 Q-2 1 -24 -4Z")
+    paint(c"M-38 -51 L-17 -44 L-26 -33Z M39 -50 L24 -29 L22 -42Z",R)
+    paint(c"M-11 -28 L14 -27 L4 -8Z",W)
+    paint(c"M-8 -26 L2 -21 L14 -26 L12 -17 L2 -20 L-7 -17Z",R)
+    pass(1.0,-9.0,0.89,swing)
+    shift_face(p,style)
+    if read>0.02 {
+        let a=ramp(read,0.0,0.8)
+        Ink.push(26.0+11.0*a,-4.0-22.0*a,a,a,0.45-0.12*a)
+        clipboard(0.0,0.0,1.14,0.0)
+        Ink.pop()
+    }
+    if wipe>0.02 {
+        let a=ramp(wipe,0.0,0.7)
+        Ink.push(31.0-22.0*a,-8.0-22.0*a-8.0*(wipe-0.78),a,a,-0.4+0.45*(wipe-0.78))
+        cut(c"M-8 -6 L13 -5 L15 17 L0 12 L-7 16Z",W)
+        line(c"M-2 1 L3 2 M-2 4 L-1 5",R,2.4)
+        cut(c"M10 -1 Q15 -5 17 0 Q21 6 13 8 Q8 10 7 4Z",W)
+        Ink.pop()
+    }
+    Ink.pop()
+}
+fn audition(id:i32,who:std.ffi.CStr,file:std.ffi.CStr,note:std.ffi.CStr) needs { Ink } {
+    Ink.page(1500,820)
+    Ink.box(0.0,0.0,1500.0,820.0,0.0,0xfaf0dbff)
+    Ink.label(58.0,54.0,20.0,2,D,c"VAMPIRE     /     NIGHT SHIFT     /     CALL 04")
+    Ink.label(56.0,124.0,66.0,1,K,who)
+    Ink.label(1090.0,106.0,21.0,2,K,c"TECHNICAL SUPPORT")
+    Ink.box(0.0,158.0,1500.0,452.0,0.0,0x18222dff)
+    Ink.box(500.0,158.0,500.0,452.0,0.0,0xf2ae63ff)
+    Ink.push(283.0,545.0,3.52,3.52,0.0)
+    shift(Pose {gaze:2.0,tilt:0.03},id,0.0,0.0,0.12)
+    Ink.pop()
+    Ink.push(751.0,545.0,3.48,3.48,0.0)
+    shift(Pose {gaze:4.0,tilt:0.19,down:0.91,lean:0.04,flap:-0.25},id,1.0,0.0,-0.1)
+    Ink.pop()
+    Ink.push(1264.0,545.0,3.25,3.25,0.0)
+    shift(Pose {blink:1.0,tilt:-0.08,lean:-0.04,flap:-0.09,fed:1.0},id,0.0,1.0,0.34)
+    Ink.pop()
+    Ink.label(58.0,654.0,19.0,2,K,c"01    /    CONNECTING")
+    Ink.label(548.0,654.0,19.0,2,K,c"02    /    READING THE TICKET")
+    Ink.label(1040.0,654.0,19.0,2,K,c"03    /    RESOLVED")
+    line(c"M59 688 L1441 688",K,1.8)
+    Ink.label(56.0,767.0,33.0,3,K,note)
+    Ink.label(949.0,760.0,18.0,2,K,c"40 PX     BEFORE")
+    Ink.push(1170.0,769.0,0.42,0.42,0.0)
+    crumb(Pose {})
+    Ink.pop()
+    Ink.label(1245.0,760.0,18.0,2,K,c"AFTER")
+    Ink.push(1355.0,769.0,0.42,0.42,0.0)
+    shift(Pose {},id,0.0,0.0,0.0)
+    Ink.pop()
+    Ink.box(1394.0,716.0,66.0,68.0,0.0,K)
+    Ink.push(1430.0,769.0,0.42,0.42,0.0)
+    shift(Pose {},id,0.0,0.0,0.0)
+    Ink.pop()
+    Ink.save(file)
+}
+fn auditions() needs { Ink } {
+    audition(1,c"Crumb, tier two",c"art/04-night-shift.png",c"Has already tried turning it off.")
+    audition(2,c"The supervisor",c"art/05-supervisor.png",c"Will be taking over your case.")
+    audition(3,c"The intern",c"art/06-intern.png",c"Working for exposure. Avoids sunlight.")
+}

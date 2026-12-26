@@ -1,0 +1,31 @@
+namespace vampire
+extern service Ink {
+    fn page(w: i32, h: i32) = "night_page"
+    fn save(file: std.ffi.CStr) = "night_save"
+    fn push(x: f64, y: f64, sx: f64, sy: f64, angle: f64) = "night_push"
+    fn pop() = "night_pop"
+    fn path(d: std.ffi.CStr, fill: u32, stroke: u32, width: f64) = "night_path"
+    fn dot(x: f64, y: f64, rx: f64, ry: f64, color: u32) = "night_dot"
+    fn label(x: f64, y: f64, size: f64, font: i32, color: u32, text: std.ffi.CStr) = "night_label"
+    fn center(x:f64, y:f64, size:f64, font:i32, color:u32, text:std.ffi.CStr) = "night_center"
+    fn box(x:f64,y:f64,w:f64,h:f64,r:f64,color:u32) = "night_box"
+    fn details(app:std.ffi.CStr,kib:u64) = "night_details"
+    fn seal() = "night_seal"
+    fn strip(top:f64, bottom:f64, x:f64, y:f64, width:f64, end:f64, shade:f64) = "night_strip"
+    fn drop(x:f64,y:f64,scale:f64,angle:f64) = "night_drop"
+    fn publish() -> i32 = "night_publish"
+    fn lot(n:i32) -> i32 = "night_lot"
+    fn cursor() = "night_cursor"
+}
+
+const K: u32 = 0x171225ff
+const W: u32 = 0xfff5dfff
+const R: u32 = 0xef3147ff
+const D: u32 = 0x92183aff
+const P: u32 = 0xf8b0acff
+const Y: u32 = 0xffca4fff
+
+fn paint(d: std.ffi.CStr, c: u32) needs { Ink } { Ink.path(d,c,0,0.0) }
+fn cut(d: std.ffi.CStr, c: u32) needs { Ink } { Ink.path(d,c,K,2.3) }
+fn rim(d: std.ffi.CStr) needs { Ink } { Ink.path(d,K,W,3.2) }
+fn line(d: std.ffi.CStr, c: u32, w: f64) needs { Ink } { Ink.path(d,0,c,w) }

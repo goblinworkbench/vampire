@@ -1,0 +1,34 @@
+namespace vampire
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args=std.os.args()
+    let now=false
+    let armed=false
+    for a in args {
+        if a=="--now" { now=true }
+        else if a=="--armed" { armed=true }
+        else if a=="--auditions" {
+            provide { Ink } { auditions() }
+            return
+        }
+        else if a=="--sheets" {
+            provide { Ink } { sheets() }
+            return
+        } else {
+            std.sys.Stdio.write_out("vampire [--now] [--armed]\nWait for memory pressure, or visit now. Pretend unless armed. Esc cancels.\n")?
+            return
+        }
+    }
+    provide { Ink,Desk } {
+        if !now && Desk.wait()==0 {
+            std.sys.Stdio.write_out("No memory pressure monitor. Try vampire --now.\n")?
+            return
+        }
+        let meal=hunt()
+        if meal.index<0 {
+            std.sys.Stdio.write_out("No eligible window with readable PSS.\n")?
+            return
+        }
+        visit(meal,armed)?
+    }
+}

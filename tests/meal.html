@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf-8><title>Technical support</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8e8;color:#231932;font-family:'Liberation Sans',sans-serif}
+main{width:548px;margin:auto}
+header{display:flex;justify-content:center;align-items:center;gap:14px;padding:18px 0;border-bottom:2px solid #302543;font:700 31px 'Liberation Serif',serif}
+header:before{content:'';width:12px;height:12px;border-radius:50%;border:2px solid;background:#74c69b}
+p{position:relative;border-radius:20px 20px 20px 3px;padding:12px 22px;margin:19px 0;font-size:34px;background:#ebe1d2;width:max-content;letter-spacing:-.8px}
+p.me{margin-left:auto;background:#503d89;color:white;border-radius:20px 20px 3px 20px}
+button,section{display:block;width:max-content;border:0;margin:29px auto 0;background:none;font:700 25px 'Liberation Sans',sans-serif;color:#241b38;}
+button{border:2px solid #241b38;border-radius:48px;box-shadow:0 4px 0 #241b38;padding:13px 28px;cursor:pointer;background:#ffcb63}
+button:hover{background:#ffdf83}
+button:active{transform:translateY(4px);box-shadow:none}
+section{font-weight:normal;font-style:italic;padding:12px 0}
+section:before,section:after{content:'—';margin:0 10px;color:#977f70}
+[hidden]{display:none}
+body.shift{background:#fffdfa;color:#100c0b}
+body.shift main{display:none}
+body.shift h1{margin:32px 40px;font:700 64px 'Liberation Serif',serif}
+</style>
+<main>
+<header>Technical support</header>
+<p class=me>I'm out of RAM.</p>
+<p>Try closing a few tabs.</p>
+<p class=me>This is my only tab.</p>
+<button>Talk to a specialist</button>
+<section hidden>A specialist has joined.</section>
+</main>
+<script>
+const btn=document.querySelector('button'),statusLine=document.querySelector('section')
+document.addEventListener('click',()=>document.title="Technical support · Connected")
+btn.onclick=()=>{
+  btn.hidden=true;statusLine.hidden=false
+  setTimeout(()=>{statusLine.textContent="A specialist is typing…"},3000)
+  setTimeout(()=>{statusLine.textContent="A specialist has joined.";statusLine.hidden=true;btn.hidden=false;document.title="Technical support"},9500)
+}
+if(location.hash==="#unsaved")window.addEventListener("beforeunload",event=>{event.preventDefault();event.returnValue=true})
+if(location.port==='5173' || location.hash==='#dress'){
+  document.body.className='shift'
+  document.body.appendChild(document.createElement('h1')).textContent='Hello, world.'
+  document.title='localhost'
+
+  const recipe=URL.createObjectURL(new Blob([`const chunks=[];
+  for(let i=0;i<${location.hash==='#dress'?2:25};i++){
+    const chunk=new Uint8Array(61*1024*1024)
+    for(let j=0;j<chunk.length;j+=4096)chunk[j]=1
+    chunks.push(chunk)
+  }
+  self.onmessage=()=>postMessage(chunks.length)
+  postMessage('ready')`],{type:'text/javascript'}))
+  const workers=window.bench=Array.from({length:3},()=>new Worker(recipe))
+  let done=0
+  workers.forEach(w=>w.onmessage=()=>{if(++done===3) document.title='Hello, world.'})
+}else{
+const memory=window.bench=[]
+for(let k=0;k<16;k++){let block=new Uint8Array(72*1024*1024);for(let i=0;i<block.length;i+=4096)block[i]=1;memory.push(block)}
+}</script>

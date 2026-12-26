@@ -1,0 +1,103 @@
+namespace vampire
+
+@repr(C) @derive(Copy)
+struct Frame { x:f64, y:f64, w:f64, h:f64, sw:f64, sh:f64 }
+
+extern service Desk {
+    fn scan() -> i32 = "night_scan"
+    fn matches(i:i32, classes:std.ffi.CStr, executables:std.ffi.CStr) -> i32 = "night_match"
+    fn pid(i:i32) -> i32 = "night_pid"
+    fn rank(i:i32) -> i32 = "night_rank"
+    fn pss(i:i32) -> u64 = "night_pss"
+    fn select(i:i32) = "night_select"
+    fn bounds() -> Frame = "night_bounds"
+    fn grab() = "night_grab"
+    fn forget() = "night_forget"
+    fn gone() -> i32 = "night_gone"
+    fn valid(close:i32) -> i32 = "night_valid"
+    fn wait() -> i32 = "night_pressure"
+    fn open() -> i32 = "night_open"
+    fn width() -> f64 = "night_width"
+    fn height() -> f64 = "night_height"
+    fn hit() -> i32 = "night_hit"
+    fn next() -> f64 = "night_next"
+    fn mask(x:f64,y:f64,r:f64) = "night_mask"
+    fn hide() = "night_hide"
+    fn present() = "night_present"
+}
+
+// Public names are literals. No window-supplied text ever makes it onto a card.
+// Positive list, matched against both app IDs AND the executable. Unknown means protected.
+fn identity(i:i32) -> u64 needs { Desk } {
+    if Desk.matches(i,c"|chromium|chromium-browser|org.chromium.chromium|",c"|chromium|chromium-browser|chrome|")!=0 { return 1 }
+    if Desk.matches(i,c"|google-chrome|google-chrome-stable|",c"|chrome|google-chrome|")!=0 { return 2 }
+    if Desk.matches(i,c"|firefox|org.mozilla.firefox|firefox-esr|",c"|firefox|firefox-bin|firefox-esr|")!=0 { return 3 }
+    if Desk.matches(i,c"|brave-browser|brave-browser-stable|brave|",c"|brave|brave-browser|")!=0 { return 4 }
+    if Desk.matches(i,c"|org.videolan.vlc|vlc|",c"|vlc|")!=0 { return 5 }
+    if Desk.matches(i,c"|mpv|io.mpv.mpv|",c"|mpv|")!=0 { return 6 }
+    if Desk.matches(i,c"|org.inkscape.inkscape|inkscape|",c"|inkscape|")!=0 { return 7 }
+    if Desk.matches(i,c"|org.kde.krita|krita|",c"|krita|")!=0 { return 8 }
+    if Desk.matches(i,c"|org.blender.blender|blender|",c"|blender|")!=0 { return 9 }
+    if Desk.matches(i,c"|spotify|com.spotify.client|",c"|spotify|")!=0 { return 10 }
+    if Desk.matches(i,c"|discord|com.discordapp.discord|",c"|discord|")!=0 { return 11 }
+    if Desk.matches(i,c"|org.gnome.nautilus|nautilus|",c"|nautilus|")!=0 { return 12 }
+    0
+}
+fn name(id:u64) -> std.ffi.CStr {
+    match id {
+        1 => c"Chromium", 2 => c"Chrome", 3 => c"Firefox", 4 => c"Brave",
+        5 => c"VLC", 6 => c"mpv", 7 => c"Inkscape", 8 => c"Krita", 9 => c"Blender",
+        10 => c"Spotify", 11 => c"Discord", 12 => c"Files", _ => c""
+    }
+}
+
+@derive(Copy)
+struct Window { app:u64, index:i32, pid:i32, rank:i32, pss:u64 }
+@derive(Copy)
+struct Meal { app:u64=0, index:i32=-1, pss:u64=0 }
+fn choose(rows:[Window]) -> Meal {
+    let totals:Vec<u64> = Vec.filled(13,0u64)
+    let seen:Vec<i32> = []
+    for row in rows {
+        if row.app==0 { continue }
+        let known=false
+        for pid in seen { if row.pid==pid { known=true } }
+        if known { continue }
+        seen.push(row.pid)
+        totals[row.app]+=row.pss
+    }
+    let best=Meal {}
+    let rank=2147483647i32
+    for row in rows {
+        if row.rank<0 || row.app==0 || totals[row.app]==0 { continue }
+        let pss=totals[row.app]
+        if pss>best.pss || (pss==best.pss && row.rank<rank) {
+            best=Meal {app:row.app,index:row.index,pss}
+            rank=row.rank
+        }
+    }
+    best
+}
+fn hunt() -> Meal needs { Desk } {
+    let rows:Vec<Window> = []
+    let n=Desk.scan()
+    for j in 0..n.to_u64() {
+        let i=j.to_i32()
+        rows.push(Window {app:identity(i),index:i,pid:Desk.pid(i),rank:Desk.rank(i),pss:Desk.pss(i)})
+    }
+    let winner=choose(rows.view_of())
+    if winner.index>=0 { Desk.select(winner.index) }
+    winner
+}
+
+test "many tabs, two windows, two roots, one bill" {
+    let got=choose([
+        Window {app:0,pid:8,pss:1000000,rank:0,index:0},
+        Window {app:1,pid:1,pss:900,rank:1,index:1},
+        Window {app:1,pid:1,pss:900,rank:0,index:2},
+        Window {app:3,pid:2,pss:1000,rank:0,index:3},
+        Window {app:1,pid:3,pss:200,rank:2,index:4},
+        Window {app:4,pid:4,pss:8000,rank:-1,index:5}
+    ])
+    assert got.index==2 && got.pss==1100
+}

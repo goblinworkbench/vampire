@@ -1,0 +1,270 @@
+namespace vampire
+
+const TOUCH:f64=1.39
+const BITE:f64=TOUCH+5.0
+fn sat(x:f64)->f64 { x.clamp(0.0,1.0) }
+fn ramp(x:f64,a:f64,b:f64)->f64 {
+    let u=sat((x-a)/(b-a))
+    u*u*(3.0-2.0*u)
+}
+fn bell(t:f64,at:f64,w:f64)->f64 {
+    let d=(t-at)/w
+    (-d*d).exp()
+}
+@derive(Copy)
+struct Mark { x:f64,y:f64,s:f64,vertical:f64,dir:f64 }
+fn landing(f:Frame) -> Mark {
+    let s=(f.sw/930.0).clamp(1.12,2.04).min(f.sh/350.0)
+    let flip=f.y<101.0*s
+    let v=if flip {-1.0} else {1.0}
+    let dir=if f.x+f.w*0.5>f.sw*0.68 {-1.0} else {1.0}
+    let x=(f.x+f.w*0.5-dir*(f.w*0.19).min(s*67.0)).clamp(88.0*s,f.sw-88.0*s)
+    Mark { x,y:(f.y+if flip {16.0} else {3.0}).clamp(18.0,f.sh-4.0),s,vertical:v,dir }
+}
+fn fly(f:Frame,m:Mark,t:f64)->Mark {
+    let d=m.dir
+    let v=m.vertical
+    let start=if d>0.0 {-115.0} else {f.sw+115.0}
+    let peek=if d>0.0 {104.0} else {f.sw-104.0}
+    let slide=ramp(t,0.0,0.33)
+    let a=start+(peek-start)*slide-d*32.0*bell(t,0.41,0.08)
+    let u=ramp(t,0.42,TOUCH-0.06)
+    let arc=(u*3.141593).sin()
+    let sy=if v>0.0 {f.sh*0.62} else {f.sh*0.67}
+    let wave=(u*6.283185).sin()
+    let x=a+(m.x-a)*u+d*(30.0*bell(t,1.22,0.12)-9.0*bell(t,1.44,0.065))
+    let y=sy+(m.y-sy)*u+f.sh*(0.084*wave-0.108*arc)*v
+          - v*(17.0*bell(t,0.35,0.13)+44.0*bell(t,1.22,0.11)+14.0*bell(t,1.53,0.072))
+    Mark { x,y,s:m.s*(0.8+0.2*ramp(t,0.64,1.5)),vertical:v,dir:d }
+}
+fn gesture(t:f64) -> Pose {
+    let u=t-BITE
+    let launch=bell(t,0.93,0.31)
+    let wind=bell(t,0.39,0.11)
+    let hop=bell(t,TOUCH,0.072)
+    let read=ramp(t,1.92,2.31)*(1.0-ramp(t,3.56,3.81))
+    let turn=ramp(t,4.2,5.23)
+    let recoil=ramp(u,-0.82,-0.18)*(1.0-ramp(u,-0.06,0.07))
+    let clamp=ramp(u,-0.05,0.12)*(1.0-ramp(u,0.86,1.08))
+    let fed=ramp(u,0.36,0.98)
+    let blink=bell(t,0.16,0.049)+bell(t,TOUCH,0.051)+bell(t,3.60,0.055)+bell(t,4.42,0.045)+bell(t,5.81,0.064)+bell(u,1.5,0.22)
+    Pose {
+        lean:0.5*launch-0.24*wind+0.14*hop+0.07*turn-0.5*recoil+clamp*0.68-fed*0.1,
+        gaze:-3.5+7.8*ramp(t,0.13,0.22)-5.5*ramp(t,1.15,1.38)+5.5*read-2.2*ramp(t,3.5,3.71)+5.4*ramp(t,4.34,4.46),
+        flap:0.08*(t*6.0).sin()+0.33*bell(t,1.06,0.38)*(t*17.0).sin()-0.26*bell(t,TOUCH+0.18,0.13)-0.28*recoil+0.4*bell(u,0.19,0.12),
+        kick:launch*1.27+0.28*(t*14.0).sin()*launch+0.3*clamp,
+        stretch:bell(t,1.02,0.29)+0.17*clamp,
+        tilt:-0.24*launch+0.038*(t*4.0).sin()+read*0.25+0.11*turn-0.21*recoil-clamp*0.32+0.07*bell(u,1.55,0.1),
+        blink:blink.min(1.0),
+        down:0.7*read+0.26*turn+0.62*clamp,
+        hungry:ramp(u,-0.77,-0.20)*(1.0-ramp(u,0.69,0.92)),
+        fed
+    }
+}
+fn actor(t:f64,q:Mark) needs { Ink } {
+    let p=gesture(t)
+    let u=t-BITE
+    let impact=bell(t,TOUCH,0.059)+bell(u,0.125,0.069)
+    let crouch=bell(t,0.41,0.08)
+    let up=bell(t,TOUCH+0.135,0.084)+bell(t,0.60,0.085)+bell(u,-0.15,0.14)
+    let breath=0.019*(t*5.0).sin()
+    let sx=1.0+0.2*impact+0.22*crouch-0.115*up+0.12*p.stretch-breath+p.fed*0.21
+    let sy=1.0-0.26*impact-0.25*crouch+0.18*up-0.1*p.stretch+breath
+    let read=ramp(t,1.94,2.27)*(1.0-ramp(t,3.52,3.79))
+    let wipe=ramp(u,1.17,1.41)*(1.0-ramp(u,1.78,1.99))*(0.78+0.31*(u*27.0).sin())
+    let swing=0.12*(t*6.1).sin()+0.37*p.stretch+0.4*bell(t,TOUCH+0.13,0.19)*(t*22.0).sin()-0.45*bell(u,0.98,0.22)
+    Ink.push(q.x,q.y,q.s*q.dir*sx,q.s*q.vertical*sy,0.0)
+    shift(p,1,read,wipe,swing)
+    Ink.pop()
+}
+fn heart(x:f64,y:f64,s:f64,red:bool) needs { Ink } {
+    Ink.push(x,y,s,s,0.0)
+    let color=if red {R} else {0x584a65ff}
+    paint(c"M0 12 C-6 8 -17 0 -13 -8 Q-9 -16 0 -9 Q9 -16 13 -8 C17 0 6 8 0 12Z",color)
+    if red { line(c"M-9 -4 Q-8 -8 -5 -7",P,2.1) }
+    Ink.pop()
+}
+fn warning(f:Frame,m:Mark,t:f64,armed:bool) needs { Ink } {
+    let appear=ramp(t,TOUCH-0.04,TOUCH+0.12)+0.075*bell(t,TOUCH+0.17,0.061)
+    let s=m.s/2.0*appear*(1.0-ramp(t,BITE,BITE+0.19))
+    if s<0.01 { return }
+    let x=(m.x+m.dir*137.0*m.s).clamp(162.0*s,f.sw-162.0*s)
+    let y=m.y-m.vertical*50.0*m.s
+    Ink.push(x,y,s,s,0.0)
+    Ink.box(-154.0,-57.0,308.0,120.0,29.0,0x17122555)
+    Ink.box(-154.0,-60.0,308.0,116.0,28.0,W)
+    Ink.box(-149.0,-55.0,298.0,106.0,23.0,K)
+    Ink.center(0.0,-12.0,29.0,0,W,c"@badge")
+    for i in 0..5u64 {
+        let remain=BITE-t-i.to_f64()
+        let hx=(i.to_f64()-2.0)*48.0
+        let pop=1.0+0.25*bell(remain,0.14,0.11)
+        heart(hx,22.0,1.18,false)
+        if remain>0.0 { heart(hx,22.0,1.18*pop*sat(remain/0.085),true) }
+    }
+    if armed {
+        Ink.box(-74.0,-85.0,148.0,32.0,12.0,D)
+        Ink.center(0.0,-62.0,21.0,2,W,c"ARMED")
+    }
+    Ink.pop()
+}
+fn burst(q:Mark,t:f64) needs { Ink } {
+    let x=q.x
+    let y=q.y-46.0*q.s*q.vertical
+    let speed=1.0-(-6.0*t).exp()
+    if t<0.16 {
+        let s=q.s*(1.0+t)
+        Ink.push(x,y,s,s,t)
+        paint(c"M-62 0 L-26 -9 L-39 -50 L-6 -23 L17 -63 L18 -24 L59 -32 L28 1 L60 35 L11 18 L4 63 L-10 29 L-50 42 L-33 12Z",Y)
+        Ink.pop()
+    }
+    for i in 0..57u64 {
+        let a=i.to_f64()*2.39996
+        let r=q.s*(15.0+(i%13).to_f64()*6.4)*speed
+        let u=t*(1.15+(i%4).to_f64()*0.21)
+        let px=x+a.cos()*r+u*23.0
+        let py=y+a.sin()*r+u*u*126.0-73.0*t
+        let radius=q.s*(1.0+(i%7).to_f64())*(1.0-sat(u))
+        let c=if i%5==0 {R} else {if i%3==0 {W} else {K}}
+        Ink.dot(px,py,radius,radius,c)
+    }
+}
+// Pleat the window into the bite. Each fold has a light face and a dark face.
+// The top stays under the incisors while the bottom races up to meet it.
+fn drink(f:Frame,m:Mark,u:f64) needs { Ink } {
+    let k=ramp(u,0.1,0.89)
+    let tug=ramp(u,0.09,0.43)
+    let gulp=bell(u,0.23,0.09)
+    let center=f.x+f.w*0.5
+    let tooth=m.x+m.dir*25.0*m.s
+    let h=f.h*(1.0-k)*(1.0-0.13*gulp)
+    let y=f.y+19.0*k
+    Ink.box(f.x-3.0,f.y-3.0,f.w+6.0,f.h+6.0,10.0,0x0c1219ff)
+    for i in 0..476u64 {
+        let v=i.to_f64()/476.0
+        let wave=(v*31.41593+1.5*k).sin()
+        let pinch=1.0-tug*0.24*(1.0-wave.abs())-0.64*tug*(1.0-v)*(1.0-v)
+        let w=f.w*(1.0-k*k)*pinch
+        let x=center+(tooth-center)*tug+wave*tug*(1.0-k)*16.0
+        let shadow=tug*(0.33*(v*31.41593+1.50*k).cos()-0.02)
+        Ink.strip(v,v+1.0/476.0,x-w*0.5,y+v*h,w,y+(v+1.0/476.0)*h,shadow)
+    }
+    if k>0.04 && k<0.96 {
+        for i in 0..14u64 {
+            let a=i.to_f64()
+            let b=(a*0.378+k*1.78).fract()
+            let dx=(a*13.1).cos()*0.46*f.w
+            let x=tooth+dx*(1.0-b*0.65)
+            let y0=f.y+f.h*(1.0-b)*0.81
+            let r=if i%3==0 { R } else { W }
+            Ink.push(x,y0,1.0,1.0,-dx*0.001)
+            Ink.box(0.0,0.0,2.5,33.0*(1.0-b)+8.0,1.25,r)
+            Ink.pop()
+        }
+    }
+}
+fn aftermath(f:Frame,m:Mark,t:f64,armed:bool) needs { Ink } {
+    let u=t-BITE
+    if u<0.9 { drink(f,m,u) }
+    else if !armed {
+        Ink.box(f.x,f.y,f.w,f.h*(1.0-ramp(u,4.93,5.48)),10.0,0xfff9eaf2)
+    }
+    if u<2.46 {
+        let leave=ramp(u,1.98,2.42)
+        let dive=ramp(u,-0.03,0.13)*(1.0-ramp(u,0.86,1.02))
+        let bob=bell(u,1.05,0.11)
+        let a=Mark {x:m.x+(leave*490.0+dive*8.0)*m.dir,y:m.y+m.vertical*(dive*52.0-18.0*bob-leave*f.sh),..m}
+        actor(t,a)
+        if u>0.035 && u<0.39 {
+            Ink.push(m.x+m.dir*49.0*m.s,m.y,m.dir*m.s,m.vertical*m.s,0.0)
+            line(c"M0 0 L12 -18 M7 3 L29 -4 M9 9 L20 13",R,3.5)
+            Ink.pop()
+        }
+    }
+    if u>2.05 && u<5.52 {
+        let k=ramp(u,2.05,2.54)
+        let s=(f.sw/1380.0).min(f.sh/1030.0).min(0.66)
+        let land=(f.y+f.h*0.43).clamp(419.0*s,f.sh-419.0*s)
+        let y= -455.0*s+(land+455.0*s)*k-27.0*bell(u,2.68,0.076)+ramp(u,5.01,5.50)*f.sh
+        let x=(f.x+f.w*0.5).clamp(624.0*s,f.sw-624.0*s)
+        Ink.drop(x,y,s,-0.045+0.23*(1.0-k)+0.052*bell(u,2.55,0.068)-0.16*ramp(u,4.98,5.48))
+    }
+}
+fn visit(meal:Meal,armed:bool) needs { Ink,Desk,std.sys.Stdio } fails { std.sys.IoError } {
+    if Desk.open()==0 {
+        std.sys.Stdio.write_out("No safe overlay available. Another visit in progress?\n")?
+        return
+    }
+    let f=Frame {sw:Desk.width(),sh:Desk.height(),..Desk.bounds()}
+    let m=landing(f)
+    stake()
+    certificate(meal)
+    let dust:f64 = -1.0
+    let last=m
+    let bitten=false
+    let captured=false
+    let asked=false
+    let closed=false
+    let retry:f64=0.0
+    let check:f64=0.55
+    loop {
+        let t=Desk.next()
+        if t<0.0 { break }
+        if t>BITE+5.54 { break }
+        if !captured && dust<0.0 && t>BITE-0.57 && t<BITE {
+            if Desk.valid(0)==0 { break }
+            Desk.grab()
+            captured=true
+        }
+        if !bitten && dust<0.0 {
+            if Desk.hit()!=0 { dust=t }
+            else if t>=BITE {
+                if Desk.valid(0)==0 { break }
+                bitten=true
+                if !armed && Ink.publish()==0 { std.sys.Stdio.write_out("Could not save the certificate.\n")? }
+            } else if t>=check {
+                if Desk.valid(0)==0 { break }
+                check=t+0.55
+            }
+        }
+        if dust>=0.0 {
+            Desk.mask(0.0,0.0,0.0)
+            burst(last,t-dust)
+            if t-dust>0.94 { break }
+        } else if bitten {
+            Desk.mask(0.0,0.0,0.0)
+            let u=t-BITE
+            if u>=0.90 && !asked {
+                Desk.forget()
+                asked=true
+                if armed && (u>1.20 || Desk.valid(1)==0) { break }
+            }
+            if asked && armed && !closed {
+                // A prompt must remain visible. Show no card until the window has actually closed.
+                if u>1.84 { break }
+                if u>=retry {
+                    retry=u+0.05
+                    closed=Desk.gone()!=0
+                    if closed && Ink.publish()==0 { std.sys.Stdio.write_out("Could not save the certificate.\n")? }
+                }
+                if !closed && u<1.05 { Ink.box(f.x,f.y,f.w,f.h,10.0,0x0c1219ff) }
+            }
+            aftermath(f,m,t,armed)
+            warning(f,m,t,armed)
+        } else {
+            last=fly(f,m,t)
+            actor(t,last)
+            Desk.mask(last.x,last.y-42.0*last.s*last.vertical,128.0*last.s)
+            warning(f,m,t,armed)
+        }
+        Desk.present()
+    }
+    Desk.forget()
+}
+test "five seconds on the perch, mirrored for a tiled window" {
+    let f=Frame {x:0.0,y:0.0,w:1280.0,h:800.0,sw:1280.0,sh:800.0}
+    let m=landing(f)
+    assert m.vertical<0.0 && m.y>0.0
+    assert BITE-TOUCH==5.0
+    assert (fly(f,m,3.0).x-m.x).abs()<0.01
+}
