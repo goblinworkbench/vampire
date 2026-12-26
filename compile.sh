@@ -17,4 +17,9 @@ for unit in native/*.c; do
     objects+=("$obj")
 done
 ar rcs build/libnight.a "${objects[@]}"
-if [[ $# == 0 ]]; then blood build -o vampire; else blood "$@"; fi
+compiler=(blood)
+if [[ ${BLOOD_EMULATE:-0} == 1 ]]; then
+    compiler=(qemu-x86_64 -cpu max "$(command -v blood)")
+fi
+if [[ $# == 0 ]]; then set -- build -o vampire; fi
+"${compiler[@]}" "$@"

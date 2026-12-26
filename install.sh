@@ -17,7 +17,13 @@ else
         exec 3>&1 1>&2
         mkdir /src /compiler
         tar xf - -C /src
-        nice -n 15 pacman -Syu --noconfirm --needed clang gtk4-layer-shell json-c curl
+        extra=()
+        if ! /usr/lib/ld-linux-x86-64.so.2 --help | grep -Fq "x86-64-v3 (supported"; then
+            echo "Blood needs x86-64-v3. Using QEMU for the compiler inside this container."
+            extra=(qemu-user)
+            export BLOOD_EMULATE=1
+        fi
+        nice -n 15 pacman -Syu --noconfirm --needed clang gtk4-layer-shell json-c curl "${extra[@]}"
         cd /compiler
         curl --fail --location --silent --show-error --proto "=https" \
           https://github.com/anomalyco/blood/releases/download/v0.0.19/blood-0.0.19-linux-x86_64.tar.gz -o release.tar.gz

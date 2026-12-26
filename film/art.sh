@@ -6,7 +6,7 @@ studio=${VAMPIRE_STUDIO:?}
 dest=$studio/credits
 mkdir -p "$dest/native" "$studio/room"
 cp *.blood build.sh compile.sh "$dest/"
-cp native/*.c "$dest/native/"
+cp native/*.c native/NOTICE "$dest/native/"
 cp film/end.blood.in "$dest/main.blood"
 cp film/end.c.in "$dest/native/end.c"
 (cd "$dest"; BLOOD_CACHE=$studio/cache/credits ./build.sh)

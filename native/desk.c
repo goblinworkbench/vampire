@@ -318,3 +318,9 @@ int night_gone(void) {
     return absent;
 }
 const char *night_id(void) { return selected.capture_id; }
+
+// Keep notices with the standalone release even when the ELF is stripped.
+__attribute__((used, retain)) static const unsigned char notices[] = {
+#embed "NOTICE"
+    , 0
+};
