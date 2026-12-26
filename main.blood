@@ -20,6 +20,10 @@ pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
         }
     }
     provide { Ink,Desk } {
+        if Desk.available()==0 {
+            std.sys.Stdio.write_out("Vampire needs a running Hyprland session with hyprctl. Start it inside Hyprland.\n")?
+            return
+        }
         if !now && Desk.wait()==0 {
             std.sys.Stdio.write_out("No memory pressure monitor. Try vampire --now.\n")?
             return

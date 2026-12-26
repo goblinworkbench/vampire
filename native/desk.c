@@ -168,6 +168,15 @@ static void census(void) {
             p->total += pss(GPOINTER_TO_INT(key));
     }
 }
+// Check the compositor before the one-shot watcher can go to sleep.
+int night_available(void) {
+    if (!getenv("HYPRLAND_INSTANCE_SIGNATURE") || !getenv("WAYLAND_DISPLAY") || !getenv("XDG_RUNTIME_DIR"))
+        return 0;
+    json_object *monitors = readlist("monitors");
+    int ready = monitors && json_object_array_length(monitors) > 0;
+    json_object_put(monitors);
+    return ready;
+}
 int night_scan(void) {
     if (!getenv("HYPRLAND_INSTANCE_SIGNATURE") || !getenv("WAYLAND_DISPLAY") || !getenv("XDG_RUNTIME_DIR"))
         return 0;

@@ -4,6 +4,7 @@ namespace vampire
 struct Frame { x:f64, y:f64, w:f64, h:f64, sw:f64, sh:f64 }
 
 extern service Desk {
+    fn available() -> i32 = "night_available"
     fn scan() -> i32 = "night_scan"
     fn matches(i:i32, classes:std.ffi.CStr, executables:std.ffi.CStr) -> i32 = "night_match"
     fn pid(i:i32) -> i32 = "night_pid"

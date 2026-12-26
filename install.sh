@@ -7,13 +7,17 @@ if [[ -n ${BLOOD_BOX:-} ]]; then
 else
     engine=${CONTAINER_ENGINE:-podman}
     command -v "$engine" >/dev/null || { echo 'Install Podman or set CONTAINER_ENGINE=docker.' >&2; exit 1; }
-    mkdir -p build
-    nice -n 15 "$engine" run --rm --memory=6g --memory-swap=6g --cpus=2 \
-      --volume "$PWD:/source:ro" --volume "$PWD/build:/output:rw" \
+    out=$(mktemp -d)
+    trap 'rm -f "$out/vampire"; rmdir "$out"' EXIT
+    # A tar stream works with rootless engines and SELinux, and keeps the checkout private.
+    tar cf - native ./*.blood compile.sh | nice -n 15 "$engine" run --rm -i \
+      --memory=6g --memory-swap=6g --cpus=2 \
       --env MAKEFLAGS=-j2 --env BLOOD_CC=/usr/bin/clang \
       docker.io/library/archlinux:base-devel /bin/bash -euc '
+        exec 3>&1 1>&2
+        mkdir /src /compiler
+        tar xf - -C /src
         nice -n 15 pacman -Syu --noconfirm --needed clang gtk4-layer-shell json-c curl
-        mkdir -p /compiler /src
         cd /compiler
         curl --fail --location --silent --show-error --proto "=https" \
           https://github.com/anomalyco/blood/releases/download/v0.0.19/blood-0.0.19-linux-x86_64.tar.gz -o release.tar.gz
@@ -21,11 +25,11 @@ else
         tar xzf release.tar.gz
         export PATH=/compiler:$PATH
         cd /src
-        cp -R /source/{native,*.blood,compile.sh} .
         nice -n 15 bash compile.sh
-        install -m 755 vampire /output/vampire
-      '
-    install -m 755 build/vampire vampire
+        cat vampire >&3
+      ' >"$out/vampire"
+    [[ $(head -c 4 "$out/vampire") == $'\177ELF' ]] || { echo "No executable returned." >&2; exit 1; }
+    install -m 755 "$out/vampire" vampire
 fi
 dest=${PREFIX:-"$HOME/.local"}/bin/vampire
 install -Dm755 vampire "$dest"
