@@ -1,5 +1,9 @@
 # vampire
 
+Chrome was using all my RAM so I hired a guy.
+
+**He only pretends by default.** The film shows `--armed`, which can close a real window. The default visit frees no RAM.
+
 [![An OpenCode user with one tab and no RAM calls technical support. A vampire arrives.](proof/shift/specialist.gif)](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/specialist.mp4)
 
 [Download the film with sound](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/specialist.mp4) · [Uncut demo](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/vampire.mp4) · [Phone cut](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/portrait.mp4)
@@ -14,11 +18,11 @@ p=$(mktemp) && curl -fsSL https://github.com/goblinworkbench/vampire/releases/do
 
 ## Technical support
 
-Chrome was using all my RAM so I hired a guy.
+Open a visible window in a supported app such as Chromium, Firefox or Files (Nautilus). A terminal alone won’t do. Run `~/.local/bin/vampire --now` inside Hyprland. Click Count Crumb within five seconds after he lands to stake him. **Clicks that miss go through to your desktop.** Esc sends him home and also reaches the focused app. Miss and he files a [death certificate](proof/shift/certificate.png) in Pictures/Vampire. Leave off `--now` and he waits for memory pressure, visits once and exits.
 
-Run `~/.local/bin/vampire --now` inside Hyprland. Click Count Crumb within five seconds to stake him. Esc sends him home. Miss and he files a [death certificate](proof/shift/certificate.png) in Pictures/Vampire. Leave off `--now` and he waits for memory pressure, visits once and exits.
+With optional `grim`, the fold can use a temporary in-memory picture of the chosen window. Otherwise you get blank paper.
 
-**Pretend by default.** Only `--armed` asks Hyprland to close the chosen window normally after the bite. The app can still prompt you to save. The number is the [recognized app’s](hunt.blood) readable proportional memory across processes. No window titles go on the card.
+**Save your work first.** Only `--armed` asks Hyprland to close the chosen window normally after the bite. The app decides whether to prompt you to save. Closing one window may free less than the number shown. The number is the [recognized app’s](hunt.blood) readable proportional memory across processes. No window titles go on the card.
 
 ## From source
 
