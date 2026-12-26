@@ -1,19 +1,29 @@
 # vampire
 
-[![Count Crumb perched on the vampire title](proof/shift/poster.png)](proof/shift/specialist.mp4)
+[![An OpenCode user with one tab and no RAM calls technical support. A vampire arrives.](proof/shift/specialist.gif)](proof/shift/specialist.mp4)
+
+[Film with sound](proof/shift/specialist.mp4) · [Uncut demo](proof/shift/vampire.mp4) · [Phone cut](proof/shift/portrait.mp4)
+
+## Install
+
+For x86-64 Arch Linux with Hyprland 0.57 and Lua IPC. Install the runtime packages with `sudo pacman -S --needed gtk4-layer-shell json-c vulkan-icd-loader ttf-liberation`. This line downloads v0.1.0 and checks its SHA-256 before installing it.
+
+```sh
+p=$(mktemp) && curl -fsSL https://github.com/goblinworkbench/vampire/releases/download/v0.1.0/vampire-linux-x86_64 -o "$p" && echo "ee2b680cb0b8bd9faebb8a737fdea869fbe6a00ced76940a5c9478df37bbd4c2  $p" | sha256sum -c - && install -Dm755 "$p" "$HOME/.local/bin/vampire" && rm "$p"
+```
+
+## Technical support
 
 Chrome was using all my RAM so I hired a guy.
 
-[The 14-second demo](proof/shift/vampire.mp4) · [Phone cut](proof/shift/portrait.mp4) · [The short film](proof/shift/specialist.mp4) · [Death certificate](proof/shift/certificate.png)
+Run `~/.local/bin/vampire --now` inside Hyprland. Click Count Crumb within five seconds to stake him. Esc sends him home. Miss and he files a [death certificate](proof/shift/certificate.png) in Pictures/Vampire. Leave off `--now` and he waits for memory pressure, visits once and exits.
 
-On x86-64 Arch with Hyprland’s Lua interface, GTK4 layer shell, and Podman, run this from the checkout.
+**Pretend by default.** Only `--armed` asks Hyprland to close the chosen window normally after the bite. The app can still prompt you to save. The number is the [recognized app’s](hunt.blood) readable proportional memory across processes. No window titles go on the card.
 
-```sh
-./install.sh && vampire --now
-```
+## From source
 
-Click the vampire within five seconds. Esc sends him home. Otherwise he files a PNG in Pictures/Vampire. Run `vampire` without `--now` to sleep until memory pressure, make one visit and exit.
+With Git and Podman, run `git clone https://github.com/goblinworkbench/vampire.git && cd vampire && ./install.sh`. The build container downloads and verifies Blood. No compiler, daemon or key binding is installed on your desktop.
 
-**Pretend by default.** Only `--armed` requests a normal window close after the bite. The app gets the last word. The bill adds readable proportional memory across a [short list of apps](hunt.blood). No window titles go on the card.
+Outside Hyprland the command asks you to start it inside a running session. Missing `libgtk4-layer-shell.so.0` or `libvulkan.so.1` means a runtime package is missing. Arch’s GTK loads the Vulkan library. Vampire draws with Cairo and needs no Vulkan GPU.
 
-Written in [Blood](https://github.com/anomalyco/blood). Cut in [Bloodshot](https://github.com/anomalyco/bloodshot). An unofficial fan joke. [How it works](tests/README.md) · [Auditions](art/) · [MIT](LICENSE)
+An unofficial fan joke. Written in [Blood](https://github.com/anomalyco/blood), cut in [Bloodshot](https://github.com/anomalyco/bloodshot). [Credits](CREDITS.md) · [Behind the scenes](tests/README.md) · [Auditions](art/) · [MIT](LICENSE)

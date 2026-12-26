@@ -2,7 +2,7 @@
 
 ## Run it
 
-The installer builds in an ephemeral Arch container under Podman. Set `CONTAINER_ENGINE=docker` for Docker. It puts just the program in `$HOME/.local/bin` or `$PREFIX/bin`. It installs no hotkey or service. The desktop needs Hyprland with Lua IPC, GTK4, gtk4-layer-shell, json-c and a readable process table. On Hyprland 0.57 a manual shortcut looks like this.
+In a fresh checkout, `./install.sh` builds in an ephemeral Arch container under Podman. It streams the sources and executable over pipes so no checkout relabeling is required. The upstream compiler requires x86-64-v3. On older x86-64 CPUs the container uses QEMU for the compiler and targets baseline x86-64 for the program. Set `CONTAINER_ENGINE=docker` for Docker. It puts just the program in `$HOME/.local/bin` or `$PREFIX/bin`. It installs no hotkey or service. The desktop needs Hyprland with Lua IPC, GTK4, gtk4-layer-shell, json-c and a readable process table. On Arch, GTK4 links the Vulkan loader. The overlay selects Cairo and works without a Vulkan device. On Hyprland 0.57 a manual shortcut looks like this.
 
 ```lua
 hl.bind("SUPER + SHIFT + F12", hl.dsp.exec_cmd("vampire --now"))
