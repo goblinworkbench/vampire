@@ -1,8 +1,8 @@
 # vampire
 
-[![An OpenCode user with one tab and no RAM calls technical support. A vampire arrives.](proof/shift/specialist.gif)](proof/shift/specialist.mp4)
+[![An OpenCode user with one tab and no RAM calls technical support. A vampire arrives.](proof/shift/specialist.gif)](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/specialist.mp4)
 
-[Film with sound](proof/shift/specialist.mp4) · [Uncut demo](proof/shift/vampire.mp4) · [Phone cut](proof/shift/portrait.mp4)
+[Download the film with sound](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/specialist.mp4) · [Uncut demo](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/vampire.mp4) · [Phone cut](https://github.com/goblinworkbench/vampire/raw/refs/tags/v0.1.0/proof/shift/portrait.mp4)
 
 ## Install
 
