@@ -13,10 +13,12 @@ flags=$(pkg-config --cflags gtk4-layer-shell-0 gtk4 json-c)
 objects=()
 for unit in native/*.c; do
     obj="build/$(basename "${unit%.c}").o"
-    clang -O2 -Wall -Wextra -Wno-unused-parameter $flags -c "$unit" -o "$obj"
+    clang -std=gnu23 -O2 -Wall -Wextra -Wno-unused-parameter $flags -c "$unit" -o "$obj"
     objects+=("$obj")
 done
 ar rcs build/libnight.a "${objects[@]}"
+# The compiler targets v3 by default, even when its own executable runs under QEMU.
+export BLOOD_CPU=x86-64
 compiler=(blood)
 if [[ ${BLOOD_EMULATE:-0} == 1 ]]; then
     compiler=(qemu-x86_64 -cpu max "$(command -v blood)")
